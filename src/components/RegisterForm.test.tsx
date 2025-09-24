@@ -1,0 +1,31 @@
+import { render, screen, fireEvent } from "@testing-library/react";
+import RegisterForm from "./RegisterForm";
+
+describe("RegisterForm", () => {
+  test("el botón está deshabilitado si los campos están vacíos", () => {
+    render(<RegisterForm />);
+    const button = screen.getByRole("button", { name: /Registrar/i });
+    expect(button).toBeDisabled();
+  });
+
+  test("se habilita al completar los campos", () => {
+    render(<RegisterForm />);
+    fireEvent.change(screen.getByPlaceholderText("Nombre"), { target: { value: "Juan" } });
+    fireEvent.change(screen.getByPlaceholderText("Email"), { target: { value: "juan@test.com" } });
+
+    const button = screen.getByRole("button", { name: /Registrar/i });
+    expect(button).not.toBeDisabled();
+  });
+
+  test("al enviar se limpia el formulario y aparece confirmación", () => {
+    render(<RegisterForm />);
+    fireEvent.change(screen.getByPlaceholderText("Nombre"), { target: { value: "Ana" } });
+    fireEvent.change(screen.getByPlaceholderText("Email"), { target: { value: "ana@test.com" } });
+
+    fireEvent.click(screen.getByRole("button", { name: /Registrar/i }));
+
+    expect(screen.getByText("Registro exitoso")).toBeInTheDocument();
+    expect(screen.queryByPlaceholderText("Nombre")).toBeNull();
+    expect(screen.queryByPlaceholderText("Email")).toBeNull();
+  });
+});
